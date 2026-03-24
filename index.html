@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Madam 💜</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background: linear-gradient(135deg,#e6ccff,#f5e6ff);
+    overflow-x:hidden;
+    text-align:center;
+}
+
+/* ENTRY */
+.screen {
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+input {
+    padding:10px;
+    border-radius:20px;
+    border:none;
+    margin-top:10px;
+}
+
+button {
+    margin-top:15px;
+    padding:10px 25px;
+    border:none;
+    border-radius:25px;
+    background:#cc66ff;
+    color:white;
+    cursor:pointer;
+}
+
+/* MAIN */
+.container { display:none; padding:20px; }
+
+.card {
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    margin:20px auto;
+    max-width:400px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.hidden { display:none; }
+
+/* HEARTS */
+.heart {
+    position:fixed;
+    color:#ff66cc;
+    animation:float 5s linear infinite;
+}
+
+@keyframes float {
+    0% {transform:translateY(100vh);}
+    100% {transform:translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ENTRY -->
+<div class="screen" id="entry">
+    <h1>For Madam 💜</h1>
+    <p>Enter Password</p>
+    <input type="password" id="pass">
+    <button onclick="checkPass()">Enter</button>
+</div>
+
+<!-- MAIN -->
+<div class="container" id="main">
+
+<div class="card">
+<h2 id="countdown"></h2>
+</div>
+
+<div id="adminPanel" class="card hidden">
+<h3>Admin Mode ⚙️</h3>
+<p>Check everything… then start surprise</p>
+<button onclick="startRealCountdown()">Start Surprise</button>
+</div>
+
+<div id="surprise" class="hidden">
+
+<div class="card">
+<h2>💌</h2>
+<p id="typedText"></p>
+</div>
+
+<div class="card">
+<h2>📸 Memories</h2>
+<div id="photos"></div>
+</div>
+
+<div class="card">
+<h2>📝 For You</h2>
+<div id="poems"></div>
+</div>
+
+</div>
+
+</div>
+
+<audio id="music" src="YOUR_MUSIC_LINK.mp3"></audio>
+
+<script>
+
+// PASSWORDS
+const ADMIN_PASS = "admin123"; // change this
+const USER_PASS = "madam";     // her password
+
+function checkPass() {
+    const val = document.getElementById("pass").value;
+
+    if (val === ADMIN_PASS) {
+        openSite(true);
+    } else if (val === USER_PASS) {
+        openSite(false);
+    } else {
+        alert("Wrong password");
+    }
+}
+
+function openSite(isAdmin) {
+    document.getElementById("entry").style.display="none";
+    document.getElementById("main").style.display="block";
+
+    if (isAdmin) {
+        document.getElementById("adminPanel").classList.remove("hidden");
+        loadContent();
+    } else {
+        runCountdown();
+    }
+}
+
+// START REAL COUNTDOWN (only once)
+function startRealCountdown() {
+    localStorage.setItem("startTime", new Date().getTime());
+    alert("Countdown started!");
+}
+
+// COUNTDOWN LOGIC
+function runCountdown() {
+    const countdown = document.getElementById("countdown");
+    const surprise = document.getElementById("surprise");
+
+    const target = new Date("Aug 31, 2026 00:00:00").getTime();
+    const start = localStorage.getItem("startTime");
+
+    if (!start) {
+        countdown.innerHTML = "Come back later 💜";
+        return;
+    }
+
+    setInterval(()=>{
+        const now = new Date().getTime();
+        const diff = target - now;
+
+        const d = Math.floor(diff/(1000*60*60*24));
+        const h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+        const m = Math.floor((diff%(1000*60*60))/(1000*60));
+        const s = Math.floor((diff%(1000*60))/1000);
+
+        countdown.innerHTML = d+"d "+h+"h "+m+"m "+s+"s";
+
+        if(diff<0){
+            countdown.innerHTML="Happy Birthday ❤️";
+            surprise.classList.remove("hidden");
+            startTyping();
+            document.getElementById("music").play();
+        }
+
+    },1000);
+}
+
+// TYPING EFFECT
+const message = `Madam ❤️
+
+You are my peace, my chaos, my happiness.
+
+Sometimes annoying 😏
+But always mine.
+
+I don’t just love you…
+I choose you. Every single day.
+
+Happy Birthday 💜`;
+
+let i=0;
+function startTyping(){
+    const el=document.getElementById("typedText");
+    const interval=setInterval(()=>{
+        el.innerHTML+=message.charAt(i);
+        i++;
+        if(i>=message.length) clearInterval(interval);
+    },40);
+}
+
+// CONTENT
+const photos=[
+"https://via.placeholder.com/300x200",
+"https://via.placeholder.com/300x200"
+];
+
+const poems=[
+"You walked in and changed everything.",
+"I still choose you.",
+"You are my always."
+];
+
+function loadContent(){
+    const p=document.getElementById("photos");
+    const t=document.getElementById("poems");
+
+    photos.forEach(src=>{
+        let img=document.createElement("img");
+        img.src=src;
+        img.style.width="100%";
+        img.style.borderRadius="10px";
+        p.appendChild(img);
+    });
+
+    poems.forEach(txt=>{
+        let el=document.createElement("p");
+        el.innerText=txt;
+        t.appendChild(el);
+    });
+}
+
+// HEARTS
+setInterval(()=>{
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="💜";
+    heart.style.left=Math.random()*100+"vw";
+    document.body.appendChild(heart);
+
+    setTimeout(()=>heart.remove(),5000);
+},500);
+
+</script>
+
+</body>
+</html>
